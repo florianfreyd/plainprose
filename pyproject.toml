@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plainprose"
+version = "1.0.0"
+description = "Lint the sentence shapes that make prose sound machine-written: contrast pairs, colon punchlines, AI vocabulary, em-dashes."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Florian Freyd" }]
+requires-python = ">=3.9"
+keywords = ["linter", "writing", "prose", "markdown", "ai-writing", "style", "documentation"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Topic :: Text Processing :: Linguistic",
+  "Topic :: Documentation",
+  "License :: OSI Approved :: MIT License",
+]
+
+[project.urls]
+Homepage = "https://github.com/florianfreyd/plainprose"
+
+[project.scripts]
+plainprose = "plainprose:main"
+
+[tool.setuptools]
+py-modules = ["plainprose"]

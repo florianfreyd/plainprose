@@ -1,0 +1,6 @@
+- id: plainprose
+  name: plainprose
+  description: Lint prose for machine-sounding sentence shapes
+  entry: plainprose
+  language: python
+  types_or: [markdown, plain-text]
