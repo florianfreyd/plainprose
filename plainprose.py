@@ -21,7 +21,7 @@ import sys
 from dataclasses import dataclass, field
 from typing import Callable, Iterable, Iterator
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 FAIL, WARN = "FAIL", "WARN"
 
@@ -139,6 +139,9 @@ BLOCK_RULE_INFO = {
     "staccato": Rule("staccato", WARN, "rhythm",
                      "Merge the short sentences into one that gives the reason with 'because'.",
                      example="It failed. Twice. Nobody noticed."),
+    "number-dense": Rule("number-dense", WARN, "structure",
+                         "Keep the number that drives the point. Move the rest to a table or appendix.",
+                         example="(a paragraph with more figures than --max-numbers)"),
     "long-paragraph": Rule("long-paragraph", WARN, "structure",
                            "Split it, or turn same-shape facts into bullets.",
                            example="(a paragraph with more sentences than --max-sentences)"),
@@ -152,6 +155,9 @@ URL = re.compile(r"https?://\S+|www\.\S+")
 MD_LINK_TARGET = re.compile(r"\]\([^)]*\)")
 INLINE_CODE = re.compile(r"`[^`]*`")
 HTML_COMMENT = re.compile(r"<!--.*?-->")
+# figures a reader has to hold in mind: 600, 4%, 6k, 1.5, EUR 6k (dates and years excluded)
+NUMBER = re.compile(r"(?<![\w/-])(?!(?:19|20)\d\d\b)\d[\d,.]*(?:\s?%|k\b|m\b|bn\b)?(?![\w/-]*\d{2}-\d{2})")
+DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{1,2}:\d{2}\b")
 ABBREV = re.compile(r"\b(?:e\.g|i\.e|etc|vs|approx|incl|Mr|Mrs|Ms|Dr|No|Fig|Tab|Inc|Ltd|St)\.", re.IGNORECASE)
 
 OFF = re.compile(r"<!--\s*(?:plainprose|prose-rhythm-check)\s*:\s*off\s*-->")
@@ -235,7 +241,7 @@ def sentences(text: str) -> list[str]:
 
 
 def lint_text(text: str, path: str = "<stdin>", disabled: Iterable[str] = (),
-              max_sentences: int = 4) -> list[Hit]:
+              max_sentences: int = 4, max_numbers: int = 5) -> list[Hit]:
     lines = text.splitlines()
     if any(OFF.search(l) for l in lines[:40]):
         return []
@@ -310,6 +316,11 @@ def lint_text(text: str, path: str = "<stdin>", disabled: Iterable[str] = (),
                     r = BLOCK_RULE_INFO["staccato"]
                     hits.append(Hit(path, u.first_line, 1, r.id, r.severity, para[:90], r.fix))
                     break
+        figures = NUMBER.findall(DATE.sub(" ", para))
+        if "number-dense" not in off and len(figures) > max_numbers:
+            r = BLOCK_RULE_INFO["number-dense"]
+            hits.append(Hit(path, u.first_line, 1, r.id, r.severity,
+                            f"{len(figures)} figures: {para[:70]}", r.fix))
         if "long-paragraph" not in off and len(sents) > max_sentences:
             r = BLOCK_RULE_INFO["long-paragraph"]
             hits.append(Hit(path, u.first_line, 1, r.id, r.severity,
@@ -342,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--strict", action="store_true", help="WARN also fails")
     ap.add_argument("--no-warn", action="store_true", help="hide WARN hits")
     ap.add_argument("--max-sentences", type=int, default=4, help="long-paragraph threshold (default 4)")
+    ap.add_argument("--max-numbers", type=int, default=5, help="number-dense threshold per paragraph (default 5)")
     ap.add_argument("--list-rules", action="store_true")
     ap.add_argument("--version", action="version", version=f"plainprose {__version__}")
     a = ap.parse_args(argv)
@@ -367,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, UnicodeDecodeError) as e:
             print(f"{p}: skipped ({e.__class__.__name__})", file=sys.stderr)
             continue
-        hits = lint_text(text, p, disabled, a.max_sentences)
+        hits = lint_text(text, p, disabled, a.max_sentences, a.max_numbers)
         if a.no_warn:
             hits = [h for h in hits if h.severity == FAIL]
         all_hits.extend(hits)

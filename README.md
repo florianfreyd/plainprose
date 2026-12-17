@@ -43,6 +43,7 @@ Table 1. Rules (`plainprose --list-rules`)
 | `filler-opener` | WARN | `Moreover,`, `Additionally,`, `Ultimately,`, `In conclusion,` |
 | `rather-than` | WARN | a contrast carried by `rather than` |
 | `staccato` | WARN | three or more very short sentences in a row |
+| `number-dense` | WARN | paragraphs with more than 5 figures (`--max-numbers`) |
 | `long-paragraph` | WARN | paragraphs over 4 sentences (`--max-sentences`) |
 
 FAIL hits set exit code 1. WARN hits are advice, unless you pass `--strict`.

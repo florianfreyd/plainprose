@@ -42,6 +42,7 @@ MUST_FLAG = {
     "em-dash": ["The job ran — slowly.", "The job ran -- slowly."],
     "divider": ["Intro text.\n\n---\n\nMore text."],
     "staccato": ["It failed. Twice. Nobody noticed. Then we fixed it."],
+    "number-dense": ["Orders rose 4% to 620 a day, AOV fell 2% to 6.10, churn hit 12% and 40 stores reported."],
     "long-paragraph": ["One fact. " * 2 + "Two facts here now. Three facts here now. Four facts here now. Five facts here now."],
 }
 
@@ -62,6 +63,8 @@ MUST_PASS = [
     # en dash in a numeric range and hyphenated words
     "Expect 2–3 retries on a cold start.",
     "A well-known trade-off.",
+    # dates and years are not data points
+    "On 2026-12-17 and again in 2027 the job ran at 03:00 for 5 minutes.",
     # adjectives that look like openers, label lines and questions
     "Overall MAPE is 15.2% against a target of 16%.",
     "Type: table. Schema: raw. Tags: daily. Owner: data.",
