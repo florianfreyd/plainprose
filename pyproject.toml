@@ -9,7 +9,7 @@ description = "Lint the sentence shapes that make prose sound machine-written: c
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Florian Freyd" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = ["linter", "writing", "prose", "markdown", "ai-writing", "style", "documentation"]
 classifiers = [
   "Programming Language :: Python :: 3",
