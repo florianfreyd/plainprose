@@ -156,7 +156,7 @@ MD_LINK_TARGET = re.compile(r"\]\([^)]*\)")
 INLINE_CODE = re.compile(r"`[^`]*`")
 HTML_COMMENT = re.compile(r"<!--.*?-->")
 # figures a reader has to hold in mind: 600, 4%, 6k, 1.5, EUR 6k (dates and years excluded)
-NUMBER = re.compile(r"(?<![\w/-])(?!(?:19|20)\d\d\b)\d[\d,.]*(?:\s?%|k\b|m\b|bn\b)?(?![\w/-]*\d{2}-\d{2})")
+NUMBER = re.compile(r"(?<![\w/-])(?!(?:19|20)\d\d\b)\d[\d,.]*(?:\s?%|k\b|m\b|bn\b)?(?![\w/-]{0,10}\d{2}-\d{2})")
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{1,2}:\d{2}\b")
 ABBREV = re.compile(r"\b(?:e\.g|i\.e|etc|vs|approx|incl|Mr|Mrs|Ms|Dr|No|Fig|Tab|Inc|Ltd|St)\.", re.IGNORECASE)
 
